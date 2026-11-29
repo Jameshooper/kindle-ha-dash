@@ -13,7 +13,7 @@ khd_init() {
     : "${MAX_SLEEP_SECONDS:=7200}" "${AWAKE_INTERVAL_SECONDS:=300}"
     : "${WIFI_TIMEOUT_SECONDS:=30}" "${WIFI_RETRIES:=2}"
     : "${HTTP_TIMEOUT_SECONDS:=45}" "${LOW_BATTERY_PERCENT:=10}"
-    : "${STOP_FRAMEWORK:=0}" "${INSECURE_TLS:=0}" "${CA_BUNDLE:=}"
+    : "${STOP_FRAMEWORK:=0}" "${INSECURE_TLS:=0}" "${CA_BUNDLE:=}" "${ALLOW_HTTP:=0}"
     : "${RESUME_DELAY_SECONDS:=3}" "${WIFI_TOGGLE_DELAY_SECONDS:=2}"
     : "${STATE_DIR:=/tmp/kindle-ha-dash}" "${PROC_ROOT:=/proc}"
     : "${RTC_ROOT:=/sys/class/rtc}" # Read-only selftest listing only.
@@ -97,6 +97,7 @@ khd_validate_numbers() {
         return 1
     }
     case $STOP_FRAMEWORK:$INSECURE_TLS in 0:0|0:1|1:0|1:1) ;; *) return 1 ;; esac
+    case $ALLOW_HTTP in 0|1) ;; *) printf 'Invalid boolean configuration: ALLOW_HTTP\n' >&2; return 1 ;; esac
     for khd_setting in AUTO_SCREENSAVER EVENT_LOG_VERBOSE FRONTLIGHT_OFF RTC_WAKEUP_USE_INT WAKE_REDRAW CYCLE_ABORT_SUSPEND; do
         eval 'khd_value=${'"$khd_setting"'}'
         case $khd_value in 0|1) ;; *) printf 'Invalid boolean configuration: %s\n' "$khd_setting" >&2; return 1 ;; esac
@@ -108,8 +109,13 @@ khd_validate_numbers() {
 
 khd_validate_server() {
     # Reject URL credentials/query/fragment; never echo configuration values.
-    case $BASE_URL in https://?*) ;; *) return 1 ;; esac
-    case ${BASE_URL#https://} in *[\ @\?\#]*|'') return 1 ;; esac
+    # Plain http:// is accepted only when ALLOW_HTTP=1 (trusted home network).
+    khd_rest=
+    case $BASE_URL in
+        https://?*) khd_rest=${BASE_URL#https://} ;;
+        http://?*) [ "${ALLOW_HTTP:-0}" = 1 ] && khd_rest=${BASE_URL#http://} ;;
+    esac
+    case $khd_rest in *[\ @\?\#]*|'') return 1 ;; esac
     [ -n "$TOKEN" ] || return 1
     [ -n "$HTTP_CLIENT_BIN" ] && command -v "$HTTP_CLIENT_BIN" >/dev/null 2>&1 || return 1
     [ -z "$CA_BUNDLE" ] || [ -r "$CA_BUNDLE" ]
