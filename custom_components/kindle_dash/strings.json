@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Kindle dashboard",
-        "description": "Pick the entities shown on the dashboard and when the Kindle should refresh. Every field can be changed later under Configure.",
+        "description": "Choose a layout and when the Kindle should refresh. The Energy costs layout reads your Energy dashboard setup, so the entity fields below can stay empty; they are only used by the Weather and spot prices layout. Every field can be changed later under Configure.",
         "data": {
           "weather_entity": "Weather",
           "outdoor_temperature_entity": "Outdoor temperature",

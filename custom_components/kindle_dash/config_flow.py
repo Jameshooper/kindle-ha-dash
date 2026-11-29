@@ -118,7 +118,11 @@ class KindleDashConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
         return self.async_show_form(
             step_id="user",
-            data_schema=options_schema({**DEFAULT_OPTIONS, **(user_input or {})}),
+            # The energy layout reads the Energy dashboard; start with no entities
+            # picked rather than another household's suggestions.
+            data_schema=options_schema(
+                {**DEFAULT_OPTIONS, **dict.fromkeys(DEFAULT_ENTITIES, ""), **(user_input or {})}
+            ),
             errors=errors,
             description_placeholders={"error": details},
         )
