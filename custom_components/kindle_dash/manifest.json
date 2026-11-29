@@ -1,14 +1,14 @@
 {
   "domain": "kindle_dash",
   "name": "Kindle dashboard",
-  "codeowners": ["@machadolucas"],
+  "codeowners": ["@Jameshooper"],
   "after_dependencies": ["energy", "recorder"],
   "config_flow": true,
   "dependencies": ["http"],
-  "documentation": "https://github.com/machadolucas/kindle-ha-dash",
+  "documentation": "https://github.com/Jameshooper/kindle-ha-dash",
   "integration_type": "device",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/machadolucas/kindle-ha-dash/issues",
+  "issue_tracker": "https://github.com/Jameshooper/kindle-ha-dash/issues",
   "requirements": [],
   "single_config_entry": true,
   "version": "0.4.1"

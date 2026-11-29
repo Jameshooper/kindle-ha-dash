@@ -13,7 +13,8 @@ Turn an old, jailbroken Kindle into a low-power e-ink dashboard for Home Assista
 
 - Home Assistant 2026.11 or newer.
 - A jailbroken Kindle with KUAL (and SSH for installing/debugging).
-- Entities for weather, 15-minute electricity prices (`data_today` / `data_tomorrow` lists of `{start, end, buy}`) and a [load-scheduler](https://github.com/machadolucas/ha-load-scheduler) schedule sensor for the dishwasher. All entity ids are configurable.
+- For the **Energy costs** layout (default): the Energy dashboard set up with a grid source that has a cost statistic.
+- For the **Weather and spot prices** layout only: entities for weather, 15-minute electricity prices (`data_today` / `data_tomorrow` lists of `{start, end, buy}`) and a [load-scheduler](https://github.com/machadolucas/ha-load-scheduler) schedule sensor for the dishwasher. All entity ids are configurable.
 
 ### Energy layout
 
@@ -28,7 +29,7 @@ The integration reads that setup itself, so there is nothing to configure:
 
 ## Install the integration (HACS)
 
-1. HACS → ⋮ → *Custom repositories* → add `https://github.com/machadolucas/kindle-ha-dash` as type *Integration*.
+1. HACS → ⋮ → *Custom repositories* → add `https://github.com/Jameshooper/kindle-ha-dash` as type *Integration*.
 2. Install **Kindle dashboard**, restart Home Assistant.
 3. *Settings → Devices & services → Add integration → Kindle dashboard*.
 4. Open the integration's *Configure* dialog to pick entities, edit the schedule and copy the image URL path (it contains a secret token).
@@ -67,6 +68,10 @@ See [kindle/README.md](kindle/README.md).
 ## Development
 
 See [tools/README.md](tools/README.md) for tests and offline previews.
+
+## Credits
+
+Maintained by James Hooper. Forked from [machadolucas/kindle-ha-dash](https://github.com/machadolucas/kindle-ha-dash) by Lucas Machado, who wrote the Kindle client and the original weather and spot-price dashboard. This fork adds the energy costs layout.
 
 ## License
 

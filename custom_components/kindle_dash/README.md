@@ -1,8 +1,11 @@
 # Kindle dashboard
 
 A Home Assistant 2026.11 custom integration for a Kindle Paperwhite 3. It renders
-1072×1448 grayscale PNGs containing weather, a prominent dishwasher recommendation,
-and quarter-hour electricity prices. It does not control the dishwasher.
+1072×1448 grayscale PNGs. The default **Energy costs** layout shows this month's
+electricity cost, the cost per day and the cost per device, read from the Energy
+dashboard setup. The **Weather and spot prices** layout shows weather, a prominent
+dishwasher recommendation and quarter-hour electricity prices. It does not control
+the dishwasher. Choose the layout in the setup flow or under Configure.
 
 ## Installation and setup
 
@@ -10,7 +13,7 @@ Copy this `kindle_dash` directory into Home Assistant's `custom_components/`,
 restart Home Assistant, then add **Kindle dashboard** in Settings → Devices &
 services. HACS custom repositories can install the same directory.
 
-Select the source entities in the setup flow. Defaults target the captured
+For the Weather and spot prices layout, select the source entities in the setup flow (the Energy costs layout needs none). The built-in defaults target the captured
 Nord Pool, LVV, weather and dishwasher entities in this repository. The source
 schemas are specific to these entities; another price integration may need an
 adapter. Temperatures are displayed in the source installation's Celsius units.
