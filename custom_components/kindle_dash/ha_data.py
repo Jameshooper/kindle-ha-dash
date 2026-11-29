@@ -85,7 +85,7 @@ async def async_dashboard_data(
     weather = options["weather_entity"]
 
     async def forecast(kind: str) -> dict[str, Any]:
-        if not weather or not hass.services.has_service("weather", "get_forecasts"):
+        if options.get("layout") == "energy" or not weather or not hass.services.has_service("weather", "get_forecasts"):
             return {}
         try:
             async with asyncio.timeout(10):
