@@ -18,6 +18,7 @@ from homeassistant.helpers import selector
 from .const import DEFAULT_ENTITIES, DEFAULT_OPTIONS, DOMAIN
 from .schedule import parse_schedule
 
+_LAYOUTS = ("energy", "prices")
 _LIMITS = {
     "default_interval": (5, 720),
     "offset_seconds": (0, 900),
@@ -43,6 +44,11 @@ def options_schema(values: dict[str, Any], *, options: bool = False) -> probatio
         fields[probatio.Optional(key, description={"suggested_value": values.get(key)})] = (
             selector.EntitySelector(selector.EntitySelectorConfig(filter={"domain": domain}))
         )
+    fields[probatio.Required("layout", default=values["layout"])] = selector.SelectSelector(
+        selector.SelectSelectorConfig(
+            options=list(_LAYOUTS), translation_key="layout", mode=selector.SelectSelectorMode.LIST
+        )
+    )
     fields[probatio.Required("schedule", default=values["schedule"])] = selector.TextSelector(
         selector.TextSelectorConfig(multiline=True),
     )
@@ -74,6 +80,8 @@ def validated_options(user_input: dict[str, Any]) -> dict[str, Any]:
             not isinstance(values[key], str) or values[key].split(".", 1)[0] != expected
         ):
             raise ValueError(f"{key} must select a {expected} entity")
+    if values["layout"] not in _LAYOUTS:
+        raise ValueError("layout must be energy or prices")
     for key, (minimum, maximum) in _LIMITS.items():
         value = values[key]
         if (

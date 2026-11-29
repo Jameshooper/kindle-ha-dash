@@ -2,6 +2,7 @@
   "domain": "kindle_dash",
   "name": "Kindle dashboard",
   "codeowners": ["@machadolucas"],
+  "after_dependencies": ["energy", "recorder"],
   "config_flow": true,
   "dependencies": ["http"],
   "documentation": "https://github.com/machadolucas/kindle-ha-dash",

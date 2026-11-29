@@ -14,6 +14,7 @@ DEFAULT_ENTITIES = {
 }
 DEFAULT_OPTIONS = {
     **DEFAULT_ENTITIES,
+    "layout": "energy",  # "energy" (month cost) or "prices" (weather and spot prices)
     "schedule": DEFAULT_SCHEDULE,
     "default_interval": 60,
     "offset_seconds": 60,
