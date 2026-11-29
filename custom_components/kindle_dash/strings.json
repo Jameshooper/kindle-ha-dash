@@ -17,13 +17,14 @@
           "default_interval": "Refresh interval outside the schedule (minutes)",
           "offset_seconds": "Delay after each refresh time (seconds)",
           "full_refresh_every": "Full screen refresh every N updates",
-          "grace_minutes": "Report a problem after (minutes overdue)"
+          "grace_minutes": "Report a problem after (minutes overdue)",
+          "layout": "Dashboard layout"
         },
         "data_description": {
           "weather_entity": "Current condition and hourly forecast.",
           "outdoor_temperature_entity": "Shown as the large temperature. Falls back to the weather entity when unavailable.",
           "indoor_temperature_entity": "Shown next to the house icon. Leave empty to hide it.",
-          "prices_entity": "Sensor with 15-minute price lists in its data_today and data_tomorrow attributes (\u20ac/kWh). Drives the 6-hour chart and the official part of the 6-day chart.",
+          "prices_entity": "Sensor with 15-minute price lists in its data_today and data_tomorrow attributes (€/kWh). Drives the 6-hour chart and the official part of the 6-day chart.",
           "tomorrow_available_entity": "On when tomorrow's official prices are published.",
           "price_forecast_entity": "Optional. Fills the 6-day chart (in light gray) for hours without official prices.",
           "dishwasher_entity": "Load Scheduler schedule sensor whose next period gives the dishwasher start time.",
@@ -32,7 +33,8 @@
           "default_interval": "Used for any time of day that no line in the schedule covers.",
           "offset_seconds": "The Kindle wakes this many seconds after each scheduled time, so a new 15-minute price slot has already started when the image is drawn. 60 is a good default.",
           "full_refresh_every": "E-ink keeps faint ghosts of earlier images. Every Nth update the screen flashes black once to clear them. Lower = cleaner screen, more flashing.",
-          "grace_minutes": "The Check-in problem sensor turns on when the Kindle has not fetched an image this long after its expected check-in, e.g. it crashed, lost wifi or ran out of battery."
+          "grace_minutes": "The Check-in problem sensor turns on when the Kindle has not fetched an image this long after its expected check-in, e.g. it crashed, lost wifi or ran out of battery.",
+          "layout": "Energy shows this month's electricity cost, the daily cost chart and the cost per device from the Energy dashboard. Prices shows weather, spot prices and the dishwasher."
         }
       }
     },
@@ -59,13 +61,14 @@
           "offset_seconds": "Delay after each refresh time (seconds)",
           "full_refresh_every": "Full screen refresh every N updates",
           "grace_minutes": "Report a problem after (minutes overdue)",
-          "regenerate_token": "Regenerate access token"
+          "regenerate_token": "Regenerate access token",
+          "layout": "Dashboard layout"
         },
         "data_description": {
           "weather_entity": "Current condition and hourly forecast.",
           "outdoor_temperature_entity": "Shown as the large temperature. Falls back to the weather entity when unavailable.",
           "indoor_temperature_entity": "Shown next to the house icon. Leave empty to hide it.",
-          "prices_entity": "Sensor with 15-minute price lists in its data_today and data_tomorrow attributes (\u20ac/kWh). Drives the 6-hour chart and the official part of the 6-day chart.",
+          "prices_entity": "Sensor with 15-minute price lists in its data_today and data_tomorrow attributes (€/kWh). Drives the 6-hour chart and the official part of the 6-day chart.",
           "tomorrow_available_entity": "On when tomorrow's official prices are published.",
           "price_forecast_entity": "Optional. Fills the 6-day chart (in light gray) for hours without official prices.",
           "dishwasher_entity": "Load Scheduler schedule sensor whose next period gives the dishwasher start time.",
@@ -75,7 +78,8 @@
           "offset_seconds": "The Kindle wakes this many seconds after each scheduled time, so a new 15-minute price slot has already started when the image is drawn. 60 is a good default.",
           "full_refresh_every": "E-ink keeps faint ghosts of earlier images. Every Nth update the screen flashes black once to clear them. Lower = cleaner screen, more flashing.",
           "grace_minutes": "The Check-in problem sensor turns on when the Kindle has not fetched an image this long after its expected check-in, e.g. it crashed, lost wifi or ran out of battery.",
-          "regenerate_token": "Creates a new secret for the image URL and invalidates the old one. The Kindle stops updating until its config.sh is given the new token."
+          "regenerate_token": "Creates a new secret for the image URL and invalidates the old one. The Kindle stops updating until its config.sh is given the new token.",
+          "layout": "Energy shows this month's electricity cost, the daily cost chart and the cost per device from the Energy dashboard. Prices shows weather, spot prices and the dishwasher."
         }
       }
     },
@@ -107,6 +111,14 @@
   "exceptions": {
     "unload_failed": {
       "message": "Unable to unload the Kindle dashboard entities."
+    }
+  },
+  "selector": {
+    "layout": {
+      "options": {
+        "energy": "Energy costs",
+        "prices": "Weather and spot prices"
+      }
     }
   }
 }

@@ -1,7 +1,7 @@
 """Immutable renderer contract; deliberately independent of Home Assistant."""
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 
 
 @dataclass(frozen=True)
@@ -70,8 +70,29 @@ class Meta:
 
 
 @dataclass(frozen=True)
+class DeviceCost:
+    name: str
+    kwh: float
+    cost: float  # EUR
+
+
+@dataclass(frozen=True)
+class EnergyMonth:
+    """Month-to-date grid cost, per-day cost and the cost attributed to devices."""
+
+    month_start: date
+    total_cost: float = 0.0  # EUR
+    total_kwh: float = 0.0
+    daily: tuple[tuple[date, float], ...] = ()  # one entry per day with data
+    devices: tuple[DeviceCost, ...] = ()  # sorted by cost, largest first
+    untracked: DeviceCost | None = None  # grid use not covered by any device
+    data_through: date | None = None  # last day with grid cost data
+
+
+@dataclass(frozen=True)
 class DashboardData:
     weather: Weather = Weather()
     prices: Prices = Prices()
     dishwasher: Dishwasher = Dishwasher()
     meta: Meta = Meta()
+    energy: EnergyMonth | None = None

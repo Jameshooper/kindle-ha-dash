@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from PIL import Image, ImageDraw, ImageFont
 
 from .data import next_hours_prices, six_day_prices
-from .models import DashboardData, Dishwasher, PriceSlot
+from .models import DashboardData, DeviceCost, Dishwasher, EnergyMonth, PriceSlot
 
 _FONT_DIR = Path(__file__).parent / "fonts"
 
@@ -423,6 +423,127 @@ def _six_days(draw: ImageDraw.ImageDraw, data: DashboardData, now: datetime) -> 
 
 
 _HEADER_RIGHT = 1044
+_DEVICE_ROWS = 9  # named devices; "Other" and "Untracked" add up to two more
+
+
+def _euro(value: float) -> str:
+    return f"€{value:.2f}"
+
+
+def device_rows(energy: EnergyMonth) -> list[DeviceCost]:
+    """Largest devices first, then the remaining devices and the untracked grid use."""
+    named = list(energy.devices[:_DEVICE_ROWS])
+    rest = energy.devices[_DEVICE_ROWS:]
+    if rest:
+        named.append(
+            DeviceCost(
+                f"{len(rest)} other devices",
+                sum(item.kwh for item in rest),
+                sum(item.cost for item in rest),
+            )
+        )
+    if energy.untracked and energy.untracked.cost > 0:
+        named.append(energy.untracked)
+    return named
+
+
+def _ellipsize(draw: ImageDraw.ImageDraw, value: str, size: int, width: int) -> str:
+    """Shorten a name with an ellipsis so it never runs into the bar beside it."""
+    font = _font(size, False)
+    if draw.textlength(value, font=font) <= width:
+        return value
+    while value and draw.textlength(value + "…", font=font) > width:
+        value = value[:-1]
+    return value.rstrip() + "…"
+
+
+def _energy_total(draw: ImageDraw.ImageDraw, energy: EnergyMonth, now: datetime) -> None:
+    draw.rounded_rectangle((28, 112, 1044, 330), radius=16, outline=136, width=2)
+    _text(draw, (52, 128), f"{now:%B}".upper() + " · ELECTRICITY", 30, fill=85)
+    size = _fit(draw, _euro(energy.total_cost), 150, 560)
+    _text(draw, (48, 168), _euro(energy.total_cost), size)
+    average = energy.total_cost / energy.total_kwh * 100 if energy.total_kwh > 0 else None
+    _text(draw, (1020, 140), f"{energy.total_kwh:.0f} kWh", 52, anchor="rt")
+    _text(draw, (1020, 208), f"{_fmt(average)} c/kWh avg", 40, anchor="rt")
+    if energy.data_through:
+        note = f"to {energy.data_through:%a %d %b}"
+        if energy.data_through < now.date():
+            note += " (meter data lags)"
+        _text(draw, (1020, 270), note, 30, bold=False, anchor="rt", fill=85)
+
+
+def _energy_days(draw: ImageDraw.ImageDraw, energy: EnergyMonth, now: datetime) -> None:
+    _text(draw, (28, 360), "Cost per day · €", 40)
+    days = energy.daily
+    if days:
+        average = sum(value for _, value in days) / len(days)
+        _text(draw, (1044, 366), f"avg {average:.2f}/day", 34, anchor="rt", fill=85)
+    left, right, top, bottom = 88, 1044, 440, 740
+    peak = max([1.0, *(value for _, value in days)])
+    step = 1 if peak <= 5 else 2 if peak <= 10 else 5
+    high = ceil(peak / step) * step
+
+    def yp(value: float) -> float:
+        return bottom - value / high * (bottom - top)
+
+    for tick in range(0, high + 1, step):
+        draw.line((left, yp(tick), right, yp(tick)), fill=221, width=2)
+        _text(draw, (left - 12, yp(tick)), str(tick), 30, anchor="rm")
+    first = energy.month_start
+    last_day = (first.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
+    count = last_day.day
+    slot = (right - left) / count
+    for day, value in days:
+        x0 = left + (day.day - 1) * slot
+        x1 = left + day.day * slot - 3
+        today = day == now.date()
+        draw.rectangle(
+            (x0, yp(value), x1, bottom), fill=153 if today else 68, outline=0 if today else None
+        )
+    draw.line((left, bottom, right, bottom), fill=68, width=3)
+    for day_number in (1, 5, 10, 15, 20, 25, count):
+        _text(draw, (left + (day_number - 0.5) * slot, bottom + 8), str(day_number), 32, anchor="mt")
+    if days:
+        draw.line((left, yp(average), right, yp(average)), fill=0, width=2)
+    else:
+        _message(draw, ((left + right) / 2, (top + bottom) / 2), "No cost data yet")
+
+
+def _energy_devices(draw: ImageDraw.ImageDraw, energy: EnergyMonth) -> None:
+    rows = device_rows(energy)
+    _text(draw, (28, 810), "Cost per device · €", 40)
+    if not rows:
+        _message(draw, (536, 1100), "No device data yet")
+        return
+    most = max(item.cost for item in rows) or 1.0
+    top, pitch = 880, 52
+    bar_left, bar_right = 390, 880
+    for index, item in enumerate(rows):
+        y = top + index * pitch
+        is_untracked = item is energy.untracked
+        _text(
+            draw,
+            (28, y + 4),
+            _ellipsize(draw, item.name, 32, bar_left - 28 - 14),
+            32,
+            bold=False,
+            fill=85 if is_untracked else 0,
+        )
+        width = max(2, round(item.cost / most * (bar_right - bar_left)))
+        draw.rectangle(
+            (bar_left, y + 4, bar_left + width, y + 38), fill=187 if is_untracked else 68
+        )
+        _text(draw, (1044, y + 4), f"{item.cost:.2f}", 34, anchor="rt")
+
+
+def _energy_page(draw: ImageDraw.ImageDraw, data: DashboardData, now: datetime) -> None:
+    energy = data.energy
+    if energy is None:
+        _message(draw, (536, 700), "No energy data")
+        return
+    _energy_total(draw, energy, now)
+    _energy_days(draw, energy, now)
+    _energy_devices(draw, energy)
 
 
 def _battery(draw: ImageDraw.ImageDraw, level: int) -> None:
@@ -446,6 +567,7 @@ def render_dashboard(
     *,
     now: datetime,
     next_wake: datetime | None = None,
+    layout: str = "prices",
     width: int = 1072,
     height: int = 1448,
 ) -> bytes:
@@ -464,10 +586,13 @@ def render_dashboard(
     if data.meta.battery is not None:
         _battery(draw, data.meta.battery)
     draw.line((28, 88, 1044, 88), fill=68, width=3)
-    _weather(draw, data, now)
-    _dishwasher(draw, data, now, next_wake)
-    _six_hours(draw, data, now)
-    _six_days(draw, data, now)
+    if layout == "energy":
+        _energy_page(draw, data, now)
+    else:
+        _weather(draw, data, now)
+        _dishwasher(draw, data, now, next_wake)
+        _six_hours(draw, data, now)
+        _six_days(draw, data, now)
     if image.size != (width, height):
         image = image.resize((width, height), Image.Resampling.LANCZOS)
     image = image.point([round(value / 17) * 17 for value in range(256)])
