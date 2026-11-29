@@ -45,6 +45,8 @@ STOP_FRAMEWORK=0                  # Required for loop. 1 permitted only for --on
 HTTP_CLIENT_BIN=''               # Auto: extension bin/curl, USBNetwork curl, PATH.
 CA_BUNDLE=''                     # Optional readable PEM trust bundle.
 INSECURE_TLS=0                   # 1 disables identity checks and risks token exposure.
+ALLOW_HTTP=0                     # 1 accepts a plain http:// BASE_URL (home network only):
+                                 # the token is then sent unencrypted.
 LOG_FILE='/mnt/us/extensions/kindle-ha-dash/dashboard.log'
 LOG_MAX_BYTES=131072             # >= 1024; rotates one .old file.
 # FBINK_BIN='auto'               # PATH, libkh, KOReader; '' forces eips.

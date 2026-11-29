@@ -187,8 +187,22 @@ check() {
         printf 'FAIL: %s (expected <%s>, got <%s>)\n' "$label" "$3" "$2" >&2
     fi
 }
+check_validate() {
+    BASE_URL=$2
+    ALLOW_HTTP=$3
+    if khd_validate_server; then got=accept; else got=reject; fi
+    check "validate $1" "$got" "$4"
+}
 has_event() { grep -F -- "$2" "$1" >/dev/null 2>&1; }
 
+check_validate 'https accepted' 'https://example.invalid' 0 accept
+check_validate 'http refused by default' 'http://192.168.1.2:8123' 0 reject
+check_validate 'http accepted when allowed' 'http://192.168.1.2:8123' 1 accept
+check_validate 'credentials refused with http allowed' 'http://user@192.168.1.2' 1 reject
+check_validate 'query refused with http allowed' 'http://192.168.1.2/?x' 1 reject
+check_validate 'other schemes refused' 'ftp://192.168.1.2' 1 reject
+BASE_URL='https://example.invalid'
+ALLOW_HTTP=0
 printf 'HTTP/1.1 302 Found\r\nx-sleep-seconds: 12\r\nx-full-refresh: 1\r\nHTTP/2 200\r\ncontent-type: image/png\r\nx-sleep-seconds: 00045\r\nx-full-refresh: invalid\r\n\r\n' >"$FAKE_HEADERS"
 khd_parse_headers "$FAKE_HEADERS"
 check 'header sleep' "${KHD_HEADER_SLEEP-}" 00045

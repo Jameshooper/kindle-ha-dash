@@ -174,7 +174,9 @@ cycle, rather than maintaining a fixed wall-clock grid.
 curl discovery checks extension `bin/curl`, `/mnt/us/usbnet/bin/curl`, then PATH.
 No curl binary is bundled and USBNetwork is not required. Override
 `HTTP_CLIENT_BIN` for a compatible binary and `CA_BUNDLE` for a trust bundle.
-`INSECURE_TLS=1` disables identity checks and can expose the token to an
+`ALLOW_HTTP=1` lets `BASE_URL` start with `http://` (for example
+`http://192.168.1.10:8123` on a home network); the token is then sent unencrypted,
+so use it only on a network you trust. `INSECURE_TLS=1` disables identity checks and can expose the token to an
 impersonating server; it does not fix unsupported TLS protocols. Redirects are
 not followed. Request URLs, tokens and curl stderr are not logged; avoid `sh -x`
 and do not paste config into reports.
